@@ -1,0 +1,274 @@
+﻿@model List<MissingReport.Models.MissingReportEntry>
+
+@{
+    ViewBag.Title = "Missing Report";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Barangay Risk Management</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-light-green: #D5E8C9;
+            --color-medium-green: #86BC6C;
+            --color-dark-green: #1E8449;
+            --color-text-dark: #1A531A;
+            --color-page-bg: #F7FBF5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-page-bg);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            transition: all 0.15s ease-in-out;
+        }
+
+            .form-input:focus {
+                border-color: var(--color-dark-green);
+                box-shadow: 0 0 0 1px var(--color-dark-green);
+            }
+
+            .form-input:read-only {
+                background-color: #f9fafb;
+                border-color: #e5e7eb;
+                color: #4b5563;
+                cursor: default;
+            }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content-base {
+            background-color: #fefefe;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+            padding: 0;
+            max-width: 48rem;
+            width: 100%;
+            margin: 1rem;
+            overflow: hidden;
+        }
+
+        .modal-inner-padding {
+            padding: 2rem 2.5rem;
+        }
+
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            background-color: #f3f4f6;
+            color: #4b5563;
+        }
+
+            .file-upload-label:hover {
+                background-color: #e5e7eb;
+            }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <!-- HEADER -->
+    <div class="flex items-center p-4 sm:px-6 lg:px-8 bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto flex items-center w-full">
+            <img src="@Url.Content("~/Content/Images/Logo.jpg")" alt="Logo" class="h-10 w-10 rounded-full">
+            <div class="ml-3">
+                <h1 class="text-xl font-semibold leading-tight text-[var(--color-dark-green)]">San Bartolome Barangay Hall</h1>
+                <p class="text-sm text-gray-600 leading-tight">Risk Management</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <header class="bg-[var(--color-medium-green)] shadow-md">
+        <div class="max-w-7xl mx-auto flex items-center justify-center p-2 sm:px-6 lg:px-8">
+            <nav class="flex space-x-6 lg:space-x-8">
+                <a href="@Url.Action("Dashboard","RiskManagement")" class="px-4 py-2 text-sm font-medium rounded-lg text-white hover:bg-[var(--color-dark-green)] transition">Dashboard</a>
+                <a href="@Url.Action("RiskMapping","RiskManagement")" class="px-4 py-2 text-sm font-medium rounded-lg text-white hover:bg-[var(--color-dark-green)] transition">Risk Mapping</a>
+                <a href="@Url.Action("MissingReport","RiskManagement")" class="px-4 py-2 text-sm font-medium rounded-lg text-white font-bold border-b-2 border-white transition">Missing Report</a>
+                <a href="@Url.Action("Evacuees","RiskManagement")" class="px-4 py-2 text-sm font-medium rounded-lg text-white hover:bg-[var(--color-dark-green)] transition">Evacuees</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="flex flex-grow">
+        <div class="flex flex-col flex-grow">
+            <main class="flex-grow p-4 sm:p-8 overflow-y-auto">
+                <div class="max-w-7xl mx-auto">
+                    <h2 class="text-2xl sm:text-3xl font-semibold mb-6 text-gray-800">Missing Report Information</h2>
+
+                    <!-- SEARCH FORM -->
+                    @using (Html.BeginForm("MissingReport", "RiskManagement", FormMethod.Get, new { @class = "flex justify-end mb-6" }))
+                    {
+                        <div class="relative w-full sm:w-80">
+                            <input type="text" name="query" placeholder="Search..." class="w-full p-2 pr-10 border border-gray-300 rounded-lg">
+                            <button type="submit" class="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"><i data-lucide="search" class="w-5 h-5"></i></button>
+                        </div>
+                    }
+
+                    <hr class="mb-6 border-gray-300">
+
+                    <!-- TABLE -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-x-auto border border-gray-200">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">Photo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">@Html.DisplayNameFor(m => m.First().Name)</th>
+                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">@Html.DisplayNameFor(m => m.First().Age)</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">@Html.DisplayNameFor(m => m.First().DateMissing)</th>
+                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">@Html.DisplayNameFor(m => m.First().Status)</th>
+                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var report in Model)
+                                    {
+                                        var statusClass = report.Status == "Found" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800";
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-6 py-4 border-r border-gray-200">
+                                                @if (!string.IsNullOrEmpty(report.PhotoUrl))
+                                                {
+                                                    <img src="@Url.Content(report.PhotoUrl)" class="w-8 h-8 rounded-full" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600">P</div>
+                                                }
+                                            </td>
+                                            <td class="px-6 py-4 border-r border-gray-200">@Html.DisplayFor(m => report.Name)</td>
+                                            <td class="px-6 py-4 text-center border-r border-gray-200">@Html.DisplayFor(m => report.Age)</td>
+                                            <td class="px-6 py-4 border-r border-gray-200">@report.DateMissing.ToString("MM/dd/yyyy")</td>
+                                            <td class="px-6 py-4 text-center border-r border-gray-200"><span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium @statusClass">@Html.DisplayFor(m => report.Status)</span></td>
+                                            <td class="px-6 py-4 text-center space-x-1">
+                                                <button type="button" onclick="openViewModal('@report.Name', @report.Age, '@report.DateMissing.ToString("MM/dd/yyyy")','@report.LastSeenLocation','@report.Gender','@report.Description','@report.Address','@report.ContactNumber','@report.Status')" class="px-3 py-1 text-sm rounded-lg bg-green-100 text-green-700 hover:bg-green-200">View</button>
+
+                                                <button type="button" onclick="openReportModal('update',@report.Id,'@report.Name',@report.Age,'@report.DateMissing.ToString("yyyy-MM-dd")','@report.LastSeenLocation','@report.Gender','@report.Description','@report.Address','@report.ContactNumber')" class="px-3 py-1 text-sm rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200">Update</button>
+
+                                                <button type="button" onclick="confirmDelete('@Url.Action("DeleteReport","RiskManagement",new{id=report.Id})','@report.Name')" class="px-3 py-1 text-sm rounded-lg bg-red-100 text-red-700 hover:bg-red-200">Delete</button>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="6" class="text-center py-6 text-gray-500">No reports found.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex justify-end mt-6">
+                        <button type="button" onclick="openReportModal('new')" class="px-6 py-2 bg-[var(--color-medium-green)] text-white font-semibold rounded-lg hover:bg-[var(--color-dark-green)]">Submit Report</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL (New/Update) -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content-base max-w-2xl w-full mx-4 relative">
+            <div class="flex items-center p-6 bg-white border-b border-gray-200 rounded-t-xl">
+                <img src="@Url.Content("~/Content/Images/Logo.jpg")" class="h-10 w-10 rounded-full">
+                <div class="ml-3">
+                    <h3 id="modalTitle" class="text-xl font-semibold leading-tight text-[var(--color-dark-green)]">Submit New Report</h3>
+                    <p class="text-sm text-gray-600 leading-tight">Risk Management</p>
+                </div>
+                <button onclick="closeReportModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+
+            <div class="modal-inner-padding">
+                <form id="reportForm" method="post" enctype="multipart/form-data" asp-controller="RiskManagement" asp-action="SubmitNewReport">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="Id" name="Id" />
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
+                        <div><label for="Name" class="block text-sm font-medium">Full Name</label><input type="text" id="Name" name="Name" class="form-input mt-1" required /></div>
+                        <div><label for="DateMissing" class="block text-sm font-medium">Date Missing</label><input type="date" id="DateMissing" name="DateMissing" class="form-input mt-1" required /></div>
+                        <div><label for="Age" class="block text-sm font-medium">Age</label><input type="number" id="Age" name="Age" class="form-input mt-1" required /></div>
+                        <div><label for="LastSeenLocation" class="block text-sm font-medium">Last Seen Location</label><input type="text" id="LastSeenLocation" name="LastSeenLocation" class="form-input mt-1" required /></div>
+                        <div><label for="Gender" class="block text-sm font-medium">Gender</label><input type="text" id="Gender" name="Gender" class="form-input mt-1" required /></div>
+                        <div><label for="Description" class="block text-sm font-medium">Description</label><input type="text" id="Description" name="Description" class="form-input mt-1" required /></div>
+                        <div><label for="Address" class="block text-sm font-medium">Address</label><input type="text" id="Address" name="Address" class="form-input mt-1" required /></div>
+                        <div><label for="ContactNumber" class="block text-sm font-medium">Contact Number</label><input type="text" id="ContactNumber" name="ContactNumber" class="form-input mt-1" required /></div>
+                    </div>
+
+                    <div class="flex justify-center space-x-4 pt-8 mt-6">
+                        <label class="file-upload-label">
+                            <i data-lucide="image" class="w-4 h-4 mr-2"></i>
+                            <span id="file-upload-text">Upload Photo</span>
+                            <input type="file" name="PhotoFile" class="hidden" onchange="updateFileName(this)" />
+                        </label>
+                        <button type="submit" id="modalSubmitButton" class="px-6 py-2 bg-[var(--color-medium-green)] text-white font-semibold rounded-lg hover:bg-[var(--color-dark-green)]">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        const reportModal = document.getElementById('reportModal');
+        const reportForm = document.getElementById('reportForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const fileUploadText = document.getElementById('file-upload-text');
+
+        function updateFileName(input) { fileUploadText.textContent = input.files[0]?.name || 'Upload Photo'; }
+        function resetReportForm() { reportForm.reset(); reportForm.querySelector('#Id').value = ''; modalTitle.textContent = 'Submit New Report'; fileUploadText.textContent = 'Upload Photo'; }
+        function openReportModal(action, id, name, age, dateMissing, lastSeenLocation, gender, description, address, contactNumber) {
+            resetReportForm();
+            if (action === 'update') {
+                reportForm.querySelector('#Id').value = id;
+                reportForm.querySelector('#Name').value = name;
+                reportForm.querySelector('#Age').value = age;
+                reportForm.querySelector('#DateMissing').value = dateMissing;
+                reportForm.querySelector('#LastSeenLocation').value = lastSeenLocation;
+                reportForm.querySelector('#Gender').value = gender;
+                reportForm.querySelector('#Description').value = description;
+                reportForm.querySelector('#Address').value = address;
+                reportForm.querySelector('#ContactNumber').value = contactNumber;
+                modalTitle.textContent = 'Update Missing Report';
+            }
+            reportModal.style.display = 'flex';
+        }
+        function closeReportModal() { reportModal.style.display = 'none'; resetReportForm(); }
+    </script>
+</body>
+</html>
